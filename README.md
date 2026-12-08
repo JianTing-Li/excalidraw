@@ -1,3 +1,3 @@
 # PR screenshots
 
-Before/after screenshots referenced from the bug-fix pull requests (#1–#4). No code lives on this branch.
+Before/after screenshots and videos referenced from the bug-fix pull requests. No code lives on this branch.

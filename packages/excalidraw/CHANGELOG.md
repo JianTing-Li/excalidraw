@@ -13,6 +13,11 @@ Please add the latest change on the top under the correct section.
 
 ## Unreleased
 
+### Reopening an earlier save of the scene can be undone (2026-12-08) [#12309](https://github.com/excalidraw/excalidraw/issues/12309)
+
+- Opening a file (Ctrl/Cmd+O, or dropping it on the canvas) that has elements in common with the scene bumps their versions above the scene's copies again, as before [#10597](https://github.com/excalidraw/excalidraw/pull/10597). Reopening an earlier save of the scene was neither recorded for undo nor sent to collaborators, and nor were later changes to those elements, until their versions caught up.
+- `loadFromBlob` and `loadSceneOrLibraryFromBlob` bump the loaded elements above the `localElements` passed to them.
+
 ### Custom fonts: font providers, Google Fonts, and a font picker with search and favorites (2026-11-27) [#11601](https://github.com/excalidraw/excalidraw/pull/11601)
 
 - New `fontProviders` prop: fonts beyond the built-in ones, each supplied by a provider under its key. A text in such a font stores `"<provider key>:<font id>"` in `fontFamily`, i.e. `"google:Kalam"`, and the editor asks the provider's `resolve` for the font's files and metrics when it first needs them. A provider also says which fonts the font picker offers (`availableFonts`) and, optionally, answers the picker's search (`search`), pages through more of its fonts (`loadMore`, shown as "Browse more fonts" while there are any), tells what kind of font a family is (`getKind`: `"hand-drawn"`, `"normal"`, `"code"` or `"heading"`, which gives its row the icon our own fonts of that kind have) and a preview text in the family's own script (`getPreviewText`, i.e. `"あ"`, shown as the row's icon). New types: `FontProvider`, `FontProviders`, `FontResolver`, `FontResolvers`, `FontDefinition`, `ProvidedFont`, `FontSearchResult`, `FontKind`.

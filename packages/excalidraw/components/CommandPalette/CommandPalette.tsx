@@ -228,6 +228,7 @@ function CommandPaletteInner({
             !!libraryItem.name,
         )
         .map((libraryItem) => ({
+          id: libraryItem.id,
           label: libraryItem.name,
           icon: (
             <LibraryItemIcon
@@ -712,9 +713,9 @@ function CommandPaletteInner({
 
     if (event.key === KEYS.ARROW_UP) {
       event.preventDefault();
-      const index = matchingCommands.findIndex(
-        (item) => item.label === currentCommand?.label,
-      );
+      const index = currentCommand
+        ? matchingCommands.indexOf(currentCommand)
+        : -1;
 
       if (shouldConsiderLastUsed) {
         if (index === 0) {
@@ -752,9 +753,9 @@ function CommandPaletteInner({
 
     if (event.key === KEYS.ARROW_DOWN) {
       event.preventDefault();
-      const index = matchingCommands.findIndex(
-        (item) => item.label === currentCommand?.label,
-      );
+      const index = currentCommand
+        ? matchingCommands.indexOf(currentCommand)
+        : -1;
 
       if (shouldConsiderLastUsed) {
         if (!currentCommand || index === matchingCommands.length - 1) {
@@ -930,7 +931,7 @@ function CommandPaletteInner({
             </div>
             <CommandItem
               command={lastUsed}
-              isSelected={lastUsed.label === currentCommand?.label}
+              isSelected={lastUsed === currentCommand}
               onClick={(event) => executeCommand(lastUsed, event)}
               disabled={!isCommandAvailable(lastUsed)}
               onMouseMove={() => setCurrentCommand(lastUsed)}
@@ -947,9 +948,9 @@ function CommandPaletteInner({
                 <div className="command-category-title">{category}</div>
                 {commandsByCategory[category].map((command) => (
                   <CommandItem
-                    key={command.label}
+                    key={command.id ?? command.label}
                     command={command}
-                    isSelected={command.label === currentCommand?.label}
+                    isSelected={command === currentCommand}
                     onClick={(event) => executeCommand(command, event)}
                     onMouseMove={() => setCurrentCommand(command)}
                     showShortcut={app.editorInterface.formFactor !== "phone"}

@@ -2,6 +2,8 @@ import type { ActionManager } from "../../actions/manager";
 import type { Action } from "../../actions/types";
 
 export type CommandPaletteItem = {
+  /** unique id, for items whose label may not be unique (library items) */
+  id?: string;
   label: string;
   /** additional keywords to match against
    * (appended to haystack, not displayed) */

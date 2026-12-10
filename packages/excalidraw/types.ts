@@ -400,6 +400,7 @@ export interface AppState extends ElementsState {
     | "canvasBackground"
     | "elementBackground"
     | "elementStroke"
+    | "textHighlight"
     | "fontFamily"
     | "compactTextProperties"
     | "compactStrokeStyles"

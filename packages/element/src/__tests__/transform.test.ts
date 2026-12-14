@@ -201,6 +201,73 @@ describe("Test Transform", () => {
     });
   });
 
+  describe("linear element dimensions", () => {
+    const convertLinear = (
+      skeleton: Extract<ExcalidrawElementSkeleton, { type: "arrow" | "line" }>,
+    ) => {
+      // an explicit id keeps these tests from drawing on the generated ids
+      // that the snapshots of the tests after them depend on
+      const [element] = convertToExcalidrawElements(
+        [{ id: "linear", ...skeleton }],
+        opts,
+      );
+      expect(element.type).toBe(skeleton.type);
+      return element as Extract<typeof element, { type: "arrow" | "line" }>;
+    };
+
+    it.each(["arrow", "line"] as const)(
+      "should keep the explicit zero width of %s skeletons, generating vertical points",
+      (type) => {
+        const element = convertLinear({
+          type,
+          x: 80,
+          y: 62,
+          width: 0,
+          height: 136,
+        });
+
+        expect(element).toMatchObject({ x: 80, y: 62, width: 0, height: 136 });
+        expect(element.points).toEqual([pointFrom(0, 0), pointFrom(0, 136)]);
+      },
+    );
+
+    it.each(["arrow", "line"] as const)(
+      "should keep the explicit zero height of %s skeletons, generating horizontal points",
+      (type) => {
+        const element = convertLinear({
+          type,
+          x: 80,
+          y: 62,
+          width: 120,
+          height: 0,
+        });
+
+        expect(element).toMatchObject({ x: 80, y: 62, width: 120, height: 0 });
+        expect(element.points).toEqual([pointFrom(0, 0), pointFrom(120, 0)]);
+      },
+    );
+
+    it.each(["arrow", "line"] as const)(
+      "should default the omitted dimensions of %s skeletons",
+      (type) => {
+        const element = convertLinear({ type, x: 80, y: 62 });
+
+        expect(element).toMatchObject({ x: 80, y: 62, width: 100, height: 0 });
+        expect(element.points).toEqual([pointFrom(0, 0), pointFrom(100, 0)]);
+      },
+    );
+
+    it.each(["arrow", "line"] as const)(
+      "should keep the explicit zero width of %s skeletons with the height omitted",
+      (type) => {
+        const element = convertLinear({ type, x: 80, y: 62, width: 0 });
+
+        expect(element).toMatchObject({ x: 80, y: 62, width: 0, height: 0 });
+        expect(element.points).toEqual([pointFrom(0, 0), pointFrom(0, 0)]);
+      },
+    );
+  });
+
   it("should transform to text containers when label provided", () => {
     const elements = [
       {

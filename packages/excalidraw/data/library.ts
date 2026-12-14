@@ -856,7 +856,10 @@ export const useHandleLibrary = (
                 // and skip persisting to new data store, as well as well
                 // clearing the old store via `migrationAdapter.clear()`
                 if (!libraryData) {
-                  return AdapterTransaction.getLibraryItems(adapter, "load");
+                  return await AdapterTransaction.getLibraryItems(
+                    adapter,
+                    "load",
+                  );
                 }
 
                 restoredData = restoreLibraryItems(

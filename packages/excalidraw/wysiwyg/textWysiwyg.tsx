@@ -47,6 +47,7 @@ import { getLineHeightInPx } from "@excalidraw/element";
 import { getLineWidth } from "@excalidraw/element";
 import {
   computeTextElementLayout,
+  areTextStylesEqual,
   concatTextStyles,
   getCaretRect,
   getChecklistBoxAtPoint,
@@ -1946,8 +1947,18 @@ export const textWysiwyg = ({
       handleSubmit();
       return;
     }
-    // nobody is typing while the window is away
-    followsScene = true;
+    // Nobody is typing while the window is away, so the editor takes the
+    // scene's text again. Unless the scene no longer has the draft (a
+    // collaborator changed the text since the last keystroke): taking it
+    // would drop what the user typed, which stays theirs until submitted.
+    const latest = app.scene.getElement(element.id);
+    if (
+      isTextElement(latest) &&
+      latest.originalText === session.text &&
+      areTextStylesEqual(latest.textStyles, session.textStyles)
+    ) {
+      followsScene = true;
+    }
   };
 
   // The window lost focus while submit was disabled for a press (see
@@ -2294,7 +2305,7 @@ export const textWysiwyg = ({
   // (see the scene update handler). Typing makes the text the user's draft,
   // which is theirs until submitted: a collaborator typing into the same
   // text doesn't change it under them. The window going away gives it back
-  // to the scene.
+  // to the scene, if the scene has the draft (see handleBlur).
   let followsScene = true;
 
   if (autoSelect && !pendingInitialSelection) {

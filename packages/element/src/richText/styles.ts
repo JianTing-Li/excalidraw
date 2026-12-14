@@ -149,6 +149,15 @@ const rangesEqual = (a: TextStyles, b: TextStyles): boolean =>
       stylesEqual(range, b[i]),
   );
 
+/** Whether two style lists give every character the same style */
+export const areTextStylesEqual = (
+  a: TextStyles | null | undefined,
+  b: TextStyles | null | undefined,
+): boolean =>
+  hasTextStyles(a)
+    ? hasTextStyles(b) && (a === b || rangesEqual(a, b))
+    : !hasTextStyles(b);
+
 /** `undefined` means "drop the key" */
 const sanitizeStyleValue = (key: string, value: unknown): unknown => {
   if (value === undefined || value === null) {

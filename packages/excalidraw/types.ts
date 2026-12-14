@@ -400,6 +400,7 @@ export interface AppState extends ElementsState {
     | "canvasBackground"
     | "elementBackground"
     | "elementStroke"
+    | "textHighlight"
     | "fontFamily"
     | "compactTextProperties"
     | "compactStrokeStyles"
@@ -1307,6 +1308,7 @@ export type AppClassProperties = {
   editorInterface: App["editorInterface"];
   scene: App["scene"];
   syncActionResult: App["syncActionResult"];
+  actionManager: App["actionManager"];
   fonts: App["fonts"];
   clipboard: App["clipboard"];
   id: App["id"];

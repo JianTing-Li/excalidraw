@@ -4,7 +4,10 @@ import { vi } from "vitest";
 import { throttleRAF } from "./utils";
 
 import {
+  FONT_FAMILY,
+  getFontString,
   getNearestScrollableContainer,
+  getRunFontString,
   isInputLike,
   isInteractive,
   isToolIcon,
@@ -14,9 +17,55 @@ import {
   reduceToCommonValue,
 } from "./index";
 
+import type { FontFamily } from "./index";
+
 type RafCallback = FrameRequestCallback;
 
 describe("@excalidraw/common/utils", () => {
+  describe("getRunFontString", () => {
+    it("equals getFontString with no flags", () => {
+      const families: FontFamily[] = [
+        ...Object.values(FONT_FAMILY),
+        "google:Roboto" as FontFamily,
+        999,
+      ];
+      for (const fontFamily of families) {
+        for (const fontSize of [1, 12.5, 20, 36]) {
+          expect(getRunFontString({ fontSize, fontFamily })).toBe(
+            getFontString({ fontSize, fontFamily }),
+          );
+          expect(
+            getRunFontString({
+              fontSize,
+              fontFamily,
+              bold: false,
+              italic: false,
+            }),
+          ).toBe(getFontString({ fontSize, fontFamily }));
+        }
+      }
+    });
+
+    it("prefixes italic then bold", () => {
+      const fontFamily = FONT_FAMILY.Excalifont;
+      const base = getFontString({ fontSize: 20, fontFamily });
+      expect(getRunFontString({ fontSize: 20, fontFamily, bold: true })).toBe(
+        `bold ${base}`,
+      );
+      expect(
+        getRunFontString({
+          fontSize: 20,
+          fontFamily,
+          bold: true,
+          italic: true,
+        }),
+      ).toBe(`italic bold ${base}`);
+      expect(getRunFontString({ fontSize: 20, fontFamily, italic: true })).toBe(
+        `italic ${base}`,
+      );
+    });
+  });
+
   describe("cross-document element guards", () => {
     it("uses constructors from the target element's window", () => {
       const iframe = document.createElement("iframe");

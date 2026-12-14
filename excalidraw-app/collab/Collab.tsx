@@ -227,6 +227,8 @@ class Collab extends PureComponent<CollabProps, CollabState> {
   }
 
   private onUmmount: (() => void) | null = null;
+  /** the API this instance published, which only it may withdraw */
+  private collabAPI: CollabAPI | null = null;
   /** an unmounted instance must not connect: nothing would disconnect it */
   private mounted = false;
 
@@ -269,6 +271,7 @@ class Collab extends PureComponent<CollabProps, CollabState> {
       setUserToFollow: this.setUserToFollow,
     };
 
+    this.collabAPI = collabAPI;
     appJotaiStore.set(collabAPIAtom, collabAPI);
 
     if (isTestEnv() || isDevEnv()) {
@@ -325,6 +328,14 @@ class Collab extends PureComponent<CollabProps, CollabState> {
     // save what changed since the last save while the room is still known
     this.queueSaveToFirebase.flush();
     this.destroySocketClient({ isUnload: true });
+
+    // left behind, a remounted app would start with this instance's API and
+    // initialize its scene twice. An instance mounted since then may have
+    // published its own: that one stays.
+    if (appJotaiStore.get(collabAPIAtom) === this.collabAPI) {
+      appJotaiStore.set(collabAPIAtom, null);
+    }
+    this.collabAPI = null;
   }
 
   isCollaborating = () => appJotaiStore.get(isCollaboratingAtom)!;

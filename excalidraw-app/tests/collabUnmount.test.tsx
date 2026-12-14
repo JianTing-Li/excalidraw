@@ -4,7 +4,11 @@ import { act, render, waitFor } from "@excalidraw/excalidraw/tests/test-utils";
 import { vi } from "vitest";
 
 import ExcalidrawApp from "../App";
+import { appJotaiStore } from "../app-jotai";
 import { INITIAL_SCENE_UPDATE_TIMEOUT } from "../app_constants";
+import { collabAPIAtom } from "../collab/Collab";
+
+import type { CollabAPI } from "../collab/Collab";
 
 const mocks = vi.hoisted(() => {
   const handlers = new Map<string, Set<(...args: any[]) => void>>();
@@ -91,6 +95,7 @@ describe("collaboration when unmounted", () => {
     unmount();
 
     expect(mocks.socket.close).toHaveBeenCalledTimes(1);
+    expect(appJotaiStore.get(collabAPIAtom)).toBe(null);
   });
 
   it("saves what changed since the last save", async () => {
@@ -127,6 +132,7 @@ describe("collaboration when unmounted", () => {
 
     expect(saves).toEqual([{ roomId: ROOM.roomId, ids: ["local"] }]);
     expect(mocks.socket.close).toHaveBeenCalledTimes(1);
+    expect(appJotaiStore.get(collabAPIAtom)).toBe(null);
   });
 
   it("doesn't set up a room it was still joining", async () => {
@@ -168,5 +174,66 @@ describe("collaboration when unmounted", () => {
     expect(await collab.startCollaboration(ROOM)).toBe(null);
 
     expect(mocks.connect).not.toHaveBeenCalled();
+  });
+});
+
+describe("collaboration API", () => {
+  it("is published on mount", async () => {
+    await render(<ExcalidrawApp />);
+
+    const collabAPI = appJotaiStore.get(collabAPIAtom);
+    expect(collabAPI).not.toBe(null);
+    expect(collabAPI!.startCollaboration).toBe(
+      window.collab.startCollaboration,
+    );
+  });
+
+  it("is withdrawn on unmount", async () => {
+    const { unmount } = await render(<ExcalidrawApp />);
+    expect(appJotaiStore.get(collabAPIAtom)).not.toBe(null);
+
+    unmount();
+
+    expect(appJotaiStore.get(collabAPIAtom)).toBe(null);
+  });
+
+  it("is a new one after a remount", async () => {
+    const first = await render(<ExcalidrawApp />);
+    const firstAPI = appJotaiStore.get(collabAPIAtom);
+    first.unmount();
+
+    await render(<ExcalidrawApp />);
+
+    const secondAPI = appJotaiStore.get(collabAPIAtom);
+    expect(secondAPI).not.toBe(null);
+    expect(secondAPI).not.toBe(firstAPI);
+    expect(secondAPI!.startCollaboration).toBe(
+      window.collab.startCollaboration,
+    );
+  });
+
+  it("of a newer instance stays when an older one unmounts", async () => {
+    const older = await render(<ExcalidrawApp />);
+    const olderAPI = appJotaiStore.get(collabAPIAtom);
+
+    await render(<ExcalidrawApp />);
+    const newerAPI = appJotaiStore.get(collabAPIAtom);
+    expect(newerAPI).not.toBe(null);
+    expect(newerAPI).not.toBe(olderAPI);
+
+    older.unmount();
+
+    expect(appJotaiStore.get(collabAPIAtom)).toBe(newerAPI);
+  });
+
+  it("set by someone else stays when an instance unmounts", async () => {
+    const { unmount } = await render(<ExcalidrawApp />);
+    const other = {} as CollabAPI;
+    appJotaiStore.set(collabAPIAtom, other);
+
+    unmount();
+
+    expect(appJotaiStore.get(collabAPIAtom)).toBe(other);
+    appJotaiStore.set(collabAPIAtom, null);
   });
 });
